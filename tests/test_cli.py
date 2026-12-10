@@ -106,7 +106,7 @@ def fake_llm(monkeypatch):
         pos = np.array([any(w in r for w in positive_words) for r in review], dtype=float)
         return np.stack([-pos, pos - 1], axis=1)  # columns follow LABELS = (negative, positive)
 
-    def generate(model, tokenizer, prompts, device, batch_size=8, max_new_tokens=10):
+    def generate(model, tokenizer, prompts, device, batch_size=8, max_new_tokens=10, truncate_to=None):
         return ["Positive." if s[1] > s[0] else "it is negative" for s in score(None, None, prompts, None, None)]
 
     monkeypatch.setattr(llm, "load_model", lambda name, device: (FakeTokenizer(), object()))
@@ -145,3 +145,18 @@ def test_smoke_selection_goes_to_outputs_not_results(workspace, fake_llm):
     cli.main(["llm-select", "--models", "google/flan-t5-small", "--prompts", "Prompt_1", "--limit", "5", "--device", "cpu"])
     assert (workspace / "outputs/llm_smoke/selection.json").exists()
     assert not (workspace / "results/llm").exists()
+
+
+def test_reproduce_original_llm_follows_the_coursework_protocol(workspace, fake_llm):
+    cli.main(["reproduce-original-llm", "--models", "google/flan-t5-small", "google/flan-t5-base", "--device", "cpu"])
+    out = workspace / "results/original_protocol"
+    sizes = pd.read_csv(out / "llm_model_sizes.csv")
+    prompts = pd.read_csv(out / "llm_prompts.csv")
+    summary = json.loads((out / "llm_summary.json").read_text())
+    assert list(sizes["model"]) == ["google/flan-t5-small", "google/flan-t5-base"]
+    assert len(prompts) == 5 and prompts["reported_macro_f1"].max() == pytest.approx(0.9331)
+    assert summary["selected_model"] == "google/flan-t5-small"  # tie -> first, as in the coursework
+    run = json.loads((out / "llm_runs/flan-t5-small__Prompt_3.json").read_text())
+    assert run["n"] == 60  # the full valid.csv, read as the coursework read it
+    assert set(run["predictions"]) <= {"positive", "negative"}  # lenient parser never abstains
+    assert run["n_strict_invalid"] > 0  # "it is negative" would be invalid under the strict parser

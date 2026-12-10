@@ -5,6 +5,7 @@ Typical order::
     amazon-sentiment download-nltk
     amazon-sentiment make-splits
     amazon-sentiment reproduce-original     # coursework protocol, for reference only
+    amazon-sentiment reproduce-original-llm # coursework Flan-T5 protocol (GPU recommended)
     amazon-sentiment baselines              # CV on train; dev scores as a check
     amazon-sentiment llm-select             # GPU recommended; selects on dev only
     amazon-sentiment final-eval --system revised_lr   # each system once, on the holdout
@@ -25,6 +26,18 @@ from . import config
 
 SYSTEMS = ("majority", "coursework_lr", "revised_lr", "flan_t5")
 REPORTED_COURSEWORK_VAL_F1 = 0.8285  # from the April 2026 report, for comparison only
+# Flan-T5 figures from the April 2026 report (macro-F1, accuracy), for comparison only
+REPORTED_COURSEWORK_LLM_SIZES = {"google/flan-t5-small": 0.8667, "google/flan-t5-base": 0.8567, "google/flan-t5-large": 0.9646}
+REPORTED_COURSEWORK_LLM_PROMPTS = {
+    "Prompt_1": (0.9311, 0.9543),
+    "Prompt_2": (0.9291, 0.9529),
+    "Prompt_3": (0.9331, 0.9557),
+    "Prompt_4": (0.9291, 0.9529),
+    "Prompt_5": (0.9291, 0.9529),
+}
+# The coursework seeded everything with the author's registration number; reusing it is
+# the only way to draw the same 100-review subset for model-size selection.
+COURSEWORK_SEED = 2501385
 
 
 def _now() -> str:
@@ -88,7 +101,7 @@ def cmd_reproduce_original(args: argparse.Namespace) -> None:
     import pandas as pd
 
     from .baselines import reproduce_original_grid
-    from .io_utils import write_json
+    from .io_utils import write_csv, write_json
     from .preprocessing import missing_nltk_resources
 
     if missing_nltk_resources():
@@ -100,7 +113,7 @@ def cmd_reproduce_original(args: argparse.Namespace) -> None:
     table = reproduce_original_grid(train, valid, seed=args.seed)
     out_dir = results_dir / "original_protocol"
     out_dir.mkdir(parents=True, exist_ok=True)
-    table.to_csv(out_dir / "lr_grid.csv", index=False, float_format="%.6f")
+    write_csv(table, out_dir / "lr_grid.csv", float_format="%.6f")
 
     best_score = float(table["val_macro_f1"].max())
     best_rows = table[table["val_macro_f1"] == best_score]
@@ -126,6 +139,83 @@ def cmd_reproduce_original(args: argparse.Namespace) -> None:
     print(f"best validation macro-F1 {best_score:.4f} ({len(best_rows)} tied) -> {out_dir}")
 
 
+def cmd_reproduce_original_llm(args: argparse.Namespace) -> None:
+    import pandas as pd
+
+    from . import llm
+    from .evaluation import classification_metrics
+    from .io_utils import write_csv, write_json
+
+    _, dev_path, _, results_dir = _paths(args)
+    out_dir = results_dir / "original_protocol"
+    valid = pd.read_csv(dev_path)  # as the coursework read it (700 rows, blank text included)
+    subset = valid.sample(n=min(100, len(valid)), random_state=COURSEWORK_SEED).reset_index(drop=True)
+    device = llm.resolve_device(args.device)
+    llm.set_seed(COURSEWORK_SEED)
+    started = time.perf_counter()
+
+    size_rows = []
+    for model_name in args.models:
+        tokenizer, model = llm.load_model(model_name, device)
+        run = llm.legacy_classify(model, tokenizer, subset["text"].tolist(), "Prompt_1", device, args.batch_size)
+        metrics = classification_metrics(subset["sentiment"], run["predictions"], config.LABELS)
+        size_rows.append(
+            {
+                "model": model_name,
+                "subset_macro_f1": metrics["macro_f1"],
+                "subset_accuracy": metrics["accuracy"],
+                "n_strict_invalid": run["n_strict_invalid"],
+                "reported_macro_f1": REPORTED_COURSEWORK_LLM_SIZES.get(model_name),
+            }
+        )
+        print(f"{model_name:24s} 100-review subset macro-F1 {metrics['macro_f1']:.4f}")
+        llm.release(model, device)
+    sizes = pd.DataFrame(size_rows)
+    best_model = str(sizes.loc[sizes["subset_macro_f1"].idxmax(), "model"])  # first maximum, as in the coursework
+
+    tokenizer, model = llm.load_model(best_model, device)
+    prompt_rows = []
+    for prompt_name in llm.PROMPTS:
+        run = llm.legacy_classify(model, tokenizer, valid["text"].tolist(), prompt_name, device, args.batch_size)
+        metrics = classification_metrics(valid["sentiment"], run["predictions"], config.LABELS)
+        write_json(out_dir / "llm_runs" / f"{best_model.split('/')[-1]}__{prompt_name}.json", {"metrics": metrics, **run})
+        reported_f1, reported_acc = REPORTED_COURSEWORK_LLM_PROMPTS[prompt_name]
+        prompt_rows.append(
+            {
+                "prompt": prompt_name,
+                "val_macro_f1": metrics["macro_f1"],
+                "val_accuracy": metrics["accuracy"],
+                "n_strict_invalid": run["n_strict_invalid"],
+                "reported_macro_f1": reported_f1,
+                "reported_accuracy": reported_acc,
+            }
+        )
+        print(f"{prompt_name}: valid macro-F1 {metrics['macro_f1']:.4f} (reported {reported_f1:.4f})")
+    llm.release(model, device)
+    prompts = pd.DataFrame(prompt_rows)
+    write_csv(sizes, out_dir / "llm_model_sizes.csv", float_format="%.6f")
+    write_csv(prompts, out_dir / "llm_prompts.csv", float_format="%.6f")
+    write_json(
+        out_dir / "llm_summary.json",
+        {
+            "protocol": (
+                "Coursework protocol: Flan-T5 size chosen with Prompt 1 on 100 random valid.csv "
+                "reviews, then all five prompts scored on valid.csv; reviews cut to 400 characters; "
+                "10 generated tokens; lenient parser that defaults to 'positive'. Selection and "
+                "reporting share valid.csv, so the best score is optimistic."
+            ),
+            "selected_model": best_model,
+            "best_prompt": str(prompts.loc[prompts["val_macro_f1"].idxmax(), "prompt"]),
+            "best_val_macro_f1": float(prompts["val_macro_f1"].max()),
+            "reported_in_coursework_best_val_macro_f1": max(f for f, _ in REPORTED_COURSEWORK_LLM_PROMPTS.values()),
+            "device": device,
+            "runtime_seconds": round(time.perf_counter() - started, 1),
+            **_provenance(args),
+        },
+    )
+    print(f"model {best_model}; results -> {out_dir}")
+
+
 def cmd_baselines(args: argparse.Namespace) -> None:
     from .baselines import (
         MajorityBaseline,
@@ -134,7 +224,7 @@ def cmd_baselines(args: argparse.Namespace) -> None:
         select_lr_by_cv,
     )
     from .evaluation import classification_metrics
-    from .io_utils import read_json, write_json
+    from .io_utils import read_json, write_csv, write_json
 
     _, _, _, results_dir = _paths(args)
     original_summary = results_dir / "original_protocol" / "summary.json"
@@ -153,7 +243,7 @@ def cmd_baselines(args: argparse.Namespace) -> None:
     best, table = select_lr_by_cv(splits.train, seed=args.seed, n_folds=config.CV_FOLDS, n_jobs=args.n_jobs)
     out_dir = results_dir / "baselines"
     out_dir.mkdir(parents=True, exist_ok=True)
-    table.to_csv(out_dir / "cv_grid.csv", index=False, float_format="%.6f")
+    write_csv(table, out_dir / "cv_grid.csv", float_format="%.6f")
 
     models = {
         "majority": MajorityBaseline().fit(train_x, train_y),
@@ -194,7 +284,7 @@ def cmd_llm_select(args: argparse.Namespace) -> None:
 
     from . import llm
     from .evaluation import classification_metrics
-    from .io_utils import write_json
+    from .io_utils import write_csv, write_json
 
     splits = _load_splits(args)
     _, _, _, results_dir = _paths(args)
@@ -236,7 +326,7 @@ def cmd_llm_select(args: argparse.Namespace) -> None:
         llm.release(model, device)
 
     table = pd.DataFrame(rows)
-    table.to_csv(out_dir / "dev_scores.csv", index=False, float_format="%.6f")
+    write_csv(table, out_dir / "dev_scores.csv", float_format="%.6f")
     # Highest dev macro-F1; ties go to label scoring, then the smaller model, then the lower prompt number.
     order = {m: i for i, m in enumerate(config.LLM_MODELS)}
     ranked = table.assign(
@@ -337,7 +427,7 @@ def cmd_compare(args: argparse.Namespace) -> None:
     import pandas as pd
 
     from .evaluation import mcnemar, paired_bootstrap_difference
-    from .io_utils import read_json, write_json
+    from .io_utils import read_json, write_csv, write_json
 
     splits = _load_splits(args)
     _, _, _, results_dir = _paths(args)
@@ -368,7 +458,7 @@ def cmd_compare(args: argparse.Namespace) -> None:
             for name, run in runs.items()
         ]
     )
-    table.to_csv(final_dir / "summary.csv", index=False, float_format="%.4f")
+    write_csv(table, final_dir / "summary.csv", float_format="%.4f")
     pairs = []
     for a, b in combinations(runs, 2):
         pa, pb = runs[a]["predictions"], runs[b]["predictions"]
@@ -407,6 +497,12 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("reproduce-original", help="rerun the 60-configuration coursework grid").set_defaults(
         func=cmd_reproduce_original
     )
+    p = sub.add_parser("reproduce-original-llm", help="rerun the coursework Flan-T5 protocol (GPU recommended)")
+    p.add_argument("--models", nargs="+", default=list(config.LLM_MODELS))
+    p.add_argument("--device", default="auto")
+    p.add_argument("--batch-size", type=int, default=config.LLM_BATCH_SIZE)
+    p.set_defaults(func=cmd_reproduce_original_llm)
+
     p = sub.add_parser("baselines", help="majority, coursework and CV-selected LR baselines")
     p.add_argument("--n-jobs", type=int, default=None)
     p.set_defaults(func=cmd_baselines)

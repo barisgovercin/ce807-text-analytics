@@ -26,7 +26,7 @@ import pandas as pd
 from sklearn.model_selection import StratifiedGroupKFold
 
 from .config import LABELS
-from .io_utils import file_sha256, read_json, write_json
+from .io_utils import file_sha256, read_json, write_csv, write_json
 
 REQUIRED_COLUMNS = ("sentiment", "text")
 ASSIGNMENTS_FILE = "assignments.csv"
@@ -159,7 +159,7 @@ def create_and_save_splits(
         ignore_index=True,
     )
     out_dir.mkdir(parents=True, exist_ok=True)
-    assignments.to_csv(out_dir / ASSIGNMENTS_FILE, index=False)
+    write_csv(assignments, out_dir / ASSIGNMENTS_FILE)
 
     report = dict(splits.report)
     report["n_dropped_empty_text"] = {"train": n_empty_train, "dev": n_empty_dev}

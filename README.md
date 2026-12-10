@@ -39,7 +39,7 @@ coursework did ([`results/original_protocol/`](results/original_protocol)).
 | System | valid.csv macro-F1 | Accuracy | Note |
 |---|---|---|---|
 | LR, best of 60: basic cleaning + TF-IDF (1,2)-grams, C = 10 | **0.8274** | 0.9000 | The report states 0.8285 and a tie between *raw* and *basic* cleaning. Here *raw* scores 0.8182, so the tie is not reproduced. The likely cause is the library versions (the coursework environment was not recorded). |
-| Flan-T5 | *pending* | | Needs a GPU run (see [GPU experiments](#gpu-experiments-pending)). |
+| Flan-T5 (coursework protocol: size chosen on 100 reviews, 400-character cut, lenient parser) | *pending* | | `amazon-sentiment reproduce-original-llm` (GPU; see [GPU experiments](#gpu-experiments-pending)) |
 
 ### C. Revised protocol: grouped holdout, each system scored once
 
@@ -149,20 +149,32 @@ the code rather than a convention. To rerun the evaluation from scratch, delete
 
 The Flan-T5 runs have not been executed for this revision. The code path was only
 smoke-tested, with `flan-t5-small` on 20 dev reviews (scores not reported). On a CUDA
-machine or in Colab:
+machine:
 
 ```bash
-pip install -r requirements-llm.txt && pip install -e . --no-deps
+# Linux / Colab: the PyPI torch wheel includes CUDA.
+# Windows: install the CUDA build first, e.g.
+#   pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+#   (choose the CUDA variant on pytorch.org that matches `nvidia-smi`)
+pip install -r requirements-llm.txt -r requirements-dev.txt && pip install -e . --no-deps
 RUN_LLM_SMOKE=1 LLM_DEVICE=cuda pytest tests/test_llm_smoke.py   # optional set-up check
-amazon-sentiment llm-select --device cuda      # 3 sizes x 5 prompts x 2 methods on the 699 dev reviews
+
+amazon-sentiment reproduce-original-llm --device cuda   # section B: coursework Flan-T5 protocol
+amazon-sentiment llm-select --device cuda               # 3 sizes x 5 prompts x 2 methods on the 699 dev reviews
 amazon-sentiment final-eval --system flan_t5 --device cuda
-amazon-sentiment compare                       # adds Flan-T5 to the holdout comparison
+amazon-sentiment compare                                # adds Flan-T5 to the holdout comparison
 ```
 
-`llm-select` writes `results/llm/dev_scores.csv`, the per-run predictions and raw outputs
-(`results/llm/dev_runs/`) and `results/llm/selection.json`. `final-eval --system flan_t5`
-uses only that selection. A run with `--limit` is treated as a smoke test: it writes to
-`outputs/` and cannot be used for the final evaluation.
+On Windows PowerShell, set the environment variables with `$env:RUN_LLM_SMOKE="1"` and
+`$env:LLM_DEVICE="cuda"`.
+
+- `reproduce-original-llm` repeats the coursework's Flan-T5 protocol exactly: it draws the
+  same 100-review subset, cuts reviews to 400 characters and uses the lenient parser. Its
+  output goes to `results/original_protocol/llm_*`.
+- `llm-select` writes `results/llm/dev_scores.csv`, the per-run predictions and raw outputs
+  (`results/llm/dev_runs/`) and `results/llm/selection.json`.
+- `final-eval --system flan_t5` uses only that selection. A run with `--limit` is treated as a
+  smoke test: it writes to `outputs/` and cannot be used for the final evaluation.
 
 ## Repository layout
 
@@ -180,13 +192,13 @@ docs/methodology.md     coursework vs revised protocol, item by item
 ## Tests
 
 ```bash
-pytest --cov                    # 54 passed, 2 skipped (real-model smoke tests), 92 % line coverage
+pytest --cov                    # 63 passed, 2 skipped (real-model smoke tests), 93 % line coverage
 ruff check . && mypy src/amazon_sentiment --ignore-missing-imports
 ```
 
 CI (GitHub Actions, CPU only, without torch) runs lint, type checks and the tests. In that
-environment one more test, which needs torch, is skipped: 53 passed and 3 skipped, with
-91 % coverage locally. Warnings about deprecated library APIs are treated as errors.
+environment one more test, which needs torch, is skipped: 62 passed and 3 skipped, with
+92 % coverage locally. Warnings about deprecated library APIs are treated as errors.
 
 ## Limitations
 

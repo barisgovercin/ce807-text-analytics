@@ -39,3 +39,15 @@ def test_importing_the_package_downloads_nothing_and_creates_no_directories(tmp_
     result = subprocess.run([sys.executable, "-c", code], cwd=tmp_path, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     assert list(tmp_path.iterdir()) == []
+
+
+def test_result_files_use_utf8_and_unix_line_endings(tmp_path):
+    import pandas as pd
+
+    from amazon_sentiment.io_utils import read_json, write_csv, write_json
+
+    write_json(tmp_path / "a.json", {"text": "café ’quote’"})
+    write_csv(pd.DataFrame({"x": ["é", "b"]}), tmp_path / "a.csv")
+    assert b"\r\n" not in (tmp_path / "a.json").read_bytes()
+    assert (tmp_path / "a.csv").read_bytes() == "x\né\nb\n".encode()
+    assert read_json(tmp_path / "a.json")["text"] == "café ’quote’"

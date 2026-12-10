@@ -34,12 +34,23 @@ def file_sha256(path: str | Path) -> str:
 def write_json(path: str | Path, payload: Any) -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, sort_keys=False, default=str) + "\n")
+    # UTF-8 and "\n" line endings on every OS, so results are byte-identical across platforms
+    path.write_text(
+        json.dumps(payload, indent=2, sort_keys=False, default=str) + "\n", encoding="utf-8", newline="\n"
+    )
     return path
 
 
 def read_json(path: str | Path) -> Any:
-    return json.loads(Path(path).read_text())
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def write_csv(frame: Any, path: str | Path, **kwargs: Any) -> Path:
+    """``DataFrame.to_csv`` with UTF-8, no index and "\n" line endings on every OS."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    frame.to_csv(path, index=False, encoding="utf-8", lineterminator="\n", **kwargs)
+    return path
 
 
 def environment_info() -> dict[str, Any]:

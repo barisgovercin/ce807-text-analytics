@@ -195,15 +195,27 @@ def score_labels(
 
 
 def generate_outputs(
-    model: Any, tokenizer: Any, prompts: Sequence[str], device: str, batch_size: int = 8, max_new_tokens: int = 10
+    model: Any,
+    tokenizer: Any,
+    prompts: Sequence[str],
+    device: str,
+    batch_size: int = 8,
+    max_new_tokens: int = 10,
+    truncate_to: int | None = None,
 ) -> list[str]:
-    """Greedy decoding, as in the coursework."""
+    """Greedy decoding, as in the coursework. ``truncate_to`` reproduces the coursework's
+    tokenizer-level truncation; the revised pipeline truncates the review beforehand."""
     import torch
 
     outputs: list[str] = []
     for i in range(0, len(prompts), batch_size):
         batch = list(prompts[i : i + batch_size])
-        encoded = tokenizer(batch, return_tensors="pt", padding=True, truncation=False).to(device)
+        if truncate_to is None:
+            encoded = tokenizer(batch, return_tensors="pt", padding=True, truncation=False).to(device)
+        else:
+            encoded = tokenizer(
+                batch, return_tensors="pt", padding=True, truncation=True, max_length=truncate_to
+            ).to(device)
         with torch.no_grad():
             generated = model.generate(**encoded, max_new_tokens=max_new_tokens, do_sample=False, num_beams=1)
         outputs.extend(tokenizer.batch_decode(generated, skip_special_tokens=True))
@@ -249,3 +261,52 @@ def classify(
         result["max_new_tokens"] = max_new_tokens
     result["seconds"] = round(time.perf_counter() - started, 2)
     return result
+
+
+# --------------------------------------------------------------------------- coursework reproduction
+
+LEGACY_CHAR_LIMIT = 400
+_LEGACY_POSITIVE_WORDS = {"good", "great", "love", "excellent", "best", "amazing", "wonderful"}
+_LEGACY_NEGATIVE_WORDS = {"bad", "terrible", "hate", "worst", "awful", "horrible", "poor"}
+
+
+def legacy_parse(pred_text: str) -> str:
+    """The coursework's post-processing, unchanged: lenient keyword matching that falls
+    back to ``positive``. Used only to reproduce the coursework numbers."""
+    pred_text = pred_text.strip().lower()
+    pos_score = pred_text.count("positive")
+    neg_score = pred_text.count("negative")
+    if pos_score > neg_score:
+        return "positive"
+    if neg_score > pos_score:
+        return "negative"
+    if pred_text == "pos":
+        return "positive"
+    if pred_text == "neg":
+        return "negative"
+    words = set(pred_text.split())
+    if words & _LEGACY_POSITIVE_WORDS:
+        return "positive"
+    if words & _LEGACY_NEGATIVE_WORDS:
+        return "negative"
+    return "positive"
+
+
+def legacy_classify(
+    model: Any, tokenizer: Any, texts: Sequence[object], prompt_name: str, device: str, batch_size: int = 8
+) -> dict[str, Any]:
+    """Coursework inference: first 400 characters, tokenizer truncation at 512 tokens,
+    10 generated tokens, lenient parser."""
+    prompts = [PROMPTS[prompt_name].format(text=str(t)[:LEGACY_CHAR_LIMIT]) for t in texts]
+    started = time.perf_counter()
+    raw = generate_outputs(model, tokenizer, prompts, device, batch_size, max_new_tokens=10, truncate_to=512)
+    return {
+        "prompt": prompt_name,
+        "method": "coursework_generate",
+        "n": len(prompts),
+        "predictions": [legacy_parse(r) for r in raw],
+        "raw_outputs": raw,
+        "n_strict_invalid": sum(parse_label(r).status == "invalid" for r in raw),
+        "n_char_truncated": sum(len(str(t)) > LEGACY_CHAR_LIMIT for t in texts),
+        "seconds": round(time.perf_counter() - started, 2),
+    }

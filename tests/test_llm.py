@@ -114,3 +114,19 @@ def test_score_labels_with_a_tiny_torch_model():
     )
     assert scores.shape == (2, 2)
     assert llm.scores_to_labels(scores, ("negative", "positive")) == ["positive", "negative"]
+
+
+@pytest.mark.parametrize(
+    ("raw", "label"),
+    [
+        ("positive", "positive"),
+        ("neg", "negative"),
+        ("This is great", "positive"),
+        ("awful", "negative"),
+        ("", "positive"),
+        ("positive or negative", "positive"),
+        ("negative, not positive, negative", "negative"),
+    ],
+)
+def test_legacy_parser_reproduces_the_coursework_rules(raw, label):
+    assert llm.legacy_parse(raw) == label
