@@ -1,0 +1,84 @@
+{
+  "pairs": [
+    {
+      "a": "majority",
+      "b": "coursework_lr",
+      "mcnemar": {
+        "test": "exact McNemar (two-sided binomial on discordant pairs)",
+        "only_a_correct": 20,
+        "only_b_correct": 105,
+        "both_correct": 730,
+        "both_wrong": 95,
+        "p_value": 4.134493368627558e-15
+      },
+      "macro_f1_difference": {
+        "delta": -0.3453925159807514,
+        "low": -0.37927514658673755,
+        "high": -0.3066879319940653,
+        "confidence": 0.95,
+        "n_boot": 1000,
+        "seed": 42
+      }
+    },
+    {
+      "a": "majority",
+      "b": "revised_lr",
+      "mcnemar": {
+        "test": "exact McNemar (two-sided binomial on discordant pairs)",
+        "only_a_correct": 56,
+        "only_b_correct": 150,
+        "both_correct": 694,
+        "both_wrong": 50,
+        "p_value": 4.2271426802477796e-11
+      },
+      "macro_f1_difference": {
+        "delta": -0.39280642322016746,
+        "low": -0.4239927608238819,
+        "high": -0.35949638172682796,
+        "confidence": 0.95,
+        "n_boot": 1000,
+        "seed": 42
+      }
+    },
+    {
+      "a": "coursework_lr",
+      "b": "revised_lr",
+      "mcnemar": {
+        "test": "exact McNemar (two-sided binomial on discordant pairs)",
+        "only_a_correct": 36,
+        "only_b_correct": 45,
+        "both_correct": 799,
+        "both_wrong": 70,
+        "p_value": 0.37417441760470777
+      },
+      "macro_f1_difference": {
+        "delta": -0.047413907239416075,
+        "low": -0.07616340828090563,
+        "high": -0.016236215176785276,
+        "confidence": 0.95,
+        "n_boot": 1000,
+        "seed": 42
+      }
+    }
+  ],
+  "command": "amazon-sentiment compare",
+  "created_utc": "2026-12-10T14:31:36Z",
+  "seed": 42,
+  "split_manifest_sha256": "6833c5dc4ff0b1c75e06af7360fb8b9da34c34dee23a58a36297d90fd18dc015",
+  "environment": {
+    "python": "3.12.9",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.10.0",
+      "scipy": "1.18.1",
+      "nltk": "3.10.4",
+      "torch": "2.11.0",
+      "transformers": "5.5.0",
+      "tokenizers": "0.22.2",
+      "sentencepiece": "0.2.3"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "protocol": "Coursework protocol: 60 configurations fitted on train.csv and ranked by macro-F1 on valid.csv; the best validation score is also the reported score, so it is optimistically biased.",
+  "n_configurations": 60,
+  "selected_configuration": {
+    "config_name": "basic",
+    "vectorizer": "tfidf",
+    "ngram": "(1, 2)",
+    "C": 10.0,
+    "train_macro_f1": 0.9971698683706586,
+    "val_macro_f1": 0.8273942878076961,
+    "val_accuracy": 0.9
+  },
+  "best_val_macro_f1": 0.8273942878076961,
+  "n_configurations_tied_at_best": 1,
+  "tied_configurations": [
+    {
+      "config_name": "basic",
+      "vectorizer": "tfidf",
+      "ngram": "(1, 2)",
+      "C": 10.0,
+      "val_macro_f1": 0.8273942878076961,
+      "val_accuracy": 0.9
+    }
+  ],
+  "reported_in_coursework_val_macro_f1": 0.8285,
+  "runtime_seconds": 28.4,
+  "command": "amazon-sentiment reproduce-original",
+  "created_utc": "2026-12-10T14:30:27Z",
+  "seed": 42,
+  "split_manifest_sha256": "6833c5dc4ff0b1c75e06af7360fb8b9da34c34dee23a58a36297d90fd18dc015",
+  "environment": {
+    "python": "3.12.9",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.10.0",
+      "scipy": "1.18.1",
+      "nltk": "3.10.4",
+      "torch": "2.11.0",
+      "transformers": "5.5.0",
+      "tokenizers": "0.22.2",
+      "sentencepiece": "0.2.3"
+    }
+  }
+}

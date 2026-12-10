@@ -1,0 +1,17 @@
+name,features,C,class_weight,cv_macro_f1_mean,cv_macro_f1_std,train_macro_f1,n_folds
+word_C0.1_unweighted,word,0.100000,none,0.441207,0.000152,0.441186,5
+word_C1_unweighted,word,1.000000,none,0.672486,0.017131,0.795047,5
+word_C10_unweighted,word,10.000000,none,0.798552,0.006727,0.995822,5
+word_C100_unweighted,word,100.000000,none,0.795822,0.013472,0.999405,5
+word_C0.1_balanced,word,0.100000,balanced,0.763314,0.015829,0.816198,5
+word_C1_balanced,word,1.000000,balanced,0.807171,0.008227,0.918378,5
+word_C10_balanced,word,10.000000,balanced,0.816408,0.011508,0.995365,5
+word_C100_balanced,word,100.000000,balanced,0.810568,0.012069,0.999207,5
+word+char_C0.1_unweighted,word+char,0.100000,none,0.445031,0.005176,0.446683,5
+word+char_C1_unweighted,word+char,1.000000,none,0.760712,0.006217,0.911706,5
+word+char_C10_unweighted,word+char,10.000000,none,0.804900,0.009352,0.998511,5
+word+char_C100_unweighted,word+char,100.000000,none,0.806592,0.005962,1.000000,5
+word+char_C0.1_balanced,word+char,0.100000,balanced,0.769086,0.014046,0.821014,5
+word+char_C1_balanced,word+char,1.000000,balanced,0.814633,0.011272,0.939885,5
+word+char_C10_balanced,word+char,10.000000,balanced,0.818966,0.007898,0.998418,5
+word+char_C100_balanced,word+char,100.000000,balanced,0.811937,0.008576,1.000000,5

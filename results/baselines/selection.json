@@ -1,0 +1,171 @@
+{
+  "protocol": "All systems are fitted on the training split only. The revised configuration is chosen by 5-fold StratifiedGroupKFold cross-validation on the training split (macro-F1). Development-set scores are reported as a check and were not used to choose the revised configuration. The coursework configuration is the one the coursework picked on valid.csv (= the development set).",
+  "systems": {
+    "majority": {
+      "label": "positive"
+    },
+    "coursework_lr": {
+      "config": {
+        "config_name": "basic",
+        "vectorizer": "tfidf",
+        "ngram": [
+          1,
+          2
+        ],
+        "C": 10.0
+      }
+    },
+    "revised_lr": {
+      "config": {
+        "name": "word+char_C10_balanced",
+        "features": "word+char",
+        "C": 10.0,
+        "class_weight": "balanced"
+      },
+      "cv": {
+        "name": "word+char_C10_balanced",
+        "features": "word+char",
+        "C": 10.0,
+        "class_weight": "balanced",
+        "cv_macro_f1_mean": 0.8189655301861398,
+        "cv_macro_f1_std": 0.007897621581832541,
+        "train_macro_f1": 0.9984178077997742,
+        "n_folds": 5
+      }
+    }
+  },
+  "dev_metrics": {
+    "majority": {
+      "n": 699,
+      "accuracy": 0.7968526466380543,
+      "macro_f1": 0.4434713375796178,
+      "balanced_accuracy": 0.5,
+      "per_class": {
+        "negative": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 142
+        },
+        "positive": {
+          "precision": 0.7968526466380543,
+          "recall": 1.0,
+          "f1": 0.8869426751592356,
+          "support": 557
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "negative",
+          "positive"
+        ],
+        "matrix": [
+          [
+            0,
+            142
+          ],
+          [
+            0,
+            557
+          ]
+        ]
+      },
+      "n_invalid": 0
+    },
+    "coursework_lr": {
+      "n": 699,
+      "accuracy": 0.8912732474964234,
+      "macro_f1": 0.8101032342932312,
+      "balanced_accuracy": 0.776993197966976,
+      "per_class": {
+        "negative": {
+          "precision": 0.83,
+          "recall": 0.5845070422535211,
+          "f1": 0.6859504132231405,
+          "support": 142
+        },
+        "positive": {
+          "precision": 0.9015025041736227,
+          "recall": 0.9694793536804309,
+          "f1": 0.9342560553633218,
+          "support": 557
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "negative",
+          "positive"
+        ],
+        "matrix": [
+          [
+            83,
+            59
+          ],
+          [
+            17,
+            540
+          ]
+        ]
+      },
+      "n_invalid": 0
+    },
+    "revised_lr": {
+      "n": 699,
+      "accuracy": 0.894134477825465,
+      "macro_f1": 0.8390202912983942,
+      "balanced_accuracy": 0.8443750474119402,
+      "per_class": {
+        "negative": {
+          "precision": 0.7297297297297297,
+          "recall": 0.7605633802816901,
+          "f1": 0.7448275862068966,
+          "support": 142
+        },
+        "positive": {
+          "precision": 0.9382940108892922,
+          "recall": 0.9281867145421903,
+          "f1": 0.9332129963898917,
+          "support": 557
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "negative",
+          "positive"
+        ],
+        "matrix": [
+          [
+            108,
+            34
+          ],
+          [
+            40,
+            517
+          ]
+        ]
+      },
+      "n_invalid": 0
+    }
+  },
+  "runtime_seconds": 23.5,
+  "command": "amazon-sentiment baselines --n-jobs 4",
+  "created_utc": "2026-12-10T14:31:16Z",
+  "seed": 42,
+  "split_manifest_sha256": "6833c5dc4ff0b1c75e06af7360fb8b9da34c34dee23a58a36297d90fd18dc015",
+  "environment": {
+    "python": "3.12.9",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.10.0",
+      "scipy": "1.18.1",
+      "nltk": "3.10.4",
+      "torch": "2.11.0",
+      "transformers": "5.5.0",
+      "tokenizers": "0.22.2",
+      "sentencepiece": "0.2.3"
+    }
+  }
+}
