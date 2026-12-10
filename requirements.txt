@@ -1,8 +1,14 @@
-numpy
-pandas
-scikit-learn
-nltk
-torch
-transformers
-accelerate
-sentencepiece
+# Exact versions used for the December 2026 results (Python 3.12.9, macOS arm64).
+# CPU-only: data preparation, coursework reproduction, TF-IDF baselines, evaluation.
+click==8.5.1
+joblib==1.6.0
+nltk==3.10.4
+numpy==2.5.5
+pandas==3.1.2
+python-dateutil==4.0.0
+regex==2026.12.8
+scikit-learn==1.10.0
+scipy==1.18.1
+threadpoolctl==3.8.0
+tqdm==4.70.1
+tzdata==2026.6

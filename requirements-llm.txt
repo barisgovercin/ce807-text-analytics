@@ -1,0 +1,9 @@
+# Flan-T5 experiments. Direct dependencies are pinned; pip resolves the rest
+# (including the CUDA wheels on Linux). Every result file records the versions used.
+-r requirements.txt
+torch==2.11.0
+transformers==5.5.0
+tokenizers==0.22.2
+safetensors==0.8.0
+huggingface_hub==1.33.0
+sentencepiece==0.2.3

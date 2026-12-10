@@ -1,0 +1,2 @@
+# Keep data files byte-identical on every platform (the split manifest checks SHA-256).
+*.csv -text

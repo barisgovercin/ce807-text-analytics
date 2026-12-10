@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "amazon-sentiment"
+version = "1.1.0"
+description = "Amazon review sentiment: TF-IDF/Logistic Regression baselines vs Flan-T5 prompting (University of Essex CE807 coursework, revised)."
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "Muhammed Baris Govercin" }]
+dependencies = [
+    "numpy>=2.5,<2.6",
+    "pandas>=3.1,<3.2",
+    "scikit-learn>=1.10,<1.11",
+    "scipy>=1.18,<1.19",
+    "nltk>=3.10,<3.11",
+]
+
+[project.optional-dependencies]
+llm = ["torch==2.11.0", "transformers==5.5.0", "sentencepiece==0.2.3"]
+dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "ruff==0.17.6", "mypy==2.4.1"]
+
+[project.scripts]
+amazon-sentiment = "amazon_sentiment.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+filterwarnings = ["error::DeprecationWarning", "error::FutureWarning"]
+
+[tool.coverage.run]
+source = ["amazon_sentiment"]
+
+[tool.coverage.report]
+show_missing = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["legacy", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]

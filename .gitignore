@@ -20,3 +20,12 @@ Thumbs.db
 *.pt
 *.pth
 *.ckpt
+
+# Run artefacts and caches
+model/
+outputs/
+.coverage
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
