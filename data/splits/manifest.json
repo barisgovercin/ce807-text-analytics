@@ -1,0 +1,45 @@
+{
+  "sources": {
+    "train": {
+      "path": "data/67/train.csv",
+      "sha256": "0d0d3978920d12ca5d6756ebad1ef7034a6ecc16bcb20cd94a88ef9c11b65520"
+    },
+    "dev": {
+      "path": "data/67/valid.csv",
+      "sha256": "d5b95215b325f560fec7525526c3a134f6b2d760ee14dc11824a4d516ec286e4"
+    }
+  },
+  "report": {
+    "seed": 42,
+    "holdout_fraction": 0.2,
+    "method": "First fold of StratifiedGroupKFold(n_splits=5, shuffle=True) on the original training file; groups are normalised review texts.",
+    "n_train_input": 4906,
+    "n_removed_dev_overlap": 159,
+    "n_duplicate_groups": 60,
+    "n_rows_in_duplicate_groups": 162,
+    "n_conflicting_label_groups": 0,
+    "sizes": {
+      "train": 3797,
+      "dev": 699,
+      "holdout": 950
+    },
+    "class_counts": {
+      "train": {
+        "negative": 799,
+        "positive": 2998
+      },
+      "dev": {
+        "negative": 142,
+        "positive": 557
+      },
+      "holdout": {
+        "negative": 200,
+        "positive": 750
+      }
+    },
+    "n_dropped_empty_text": {
+      "train": 8,
+      "dev": 1
+    }
+  }
+}
