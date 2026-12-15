@@ -1,0 +1,4 @@
+model,subset_macro_f1,subset_accuracy,n_strict_invalid,reported_macro_f1
+google/flan-t5-small,0.866686,0.910000,0,0.866700
+google/flan-t5-base,0.856665,0.910000,0,0.856700
+google/flan-t5-large,0.964564,0.980000,0,0.964600

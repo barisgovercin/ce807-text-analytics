@@ -1,0 +1,33 @@
+{
+  "selected": {
+    "model": "google/flan-t5-large",
+    "prompt": "Prompt_3",
+    "method": "scoring",
+    "dev_macro_f1": 0.9310854776693286
+  },
+  "selection_rule": "highest development-set macro-F1 over model x prompt x method",
+  "n_candidates": 30,
+  "n_dev": 699,
+  "limit": null,
+  "device": "cuda",
+  "command": "amazon-sentiment llm-select --device cuda",
+  "created_utc": "2026-12-15T16:35:34Z",
+  "seed": 42,
+  "split_manifest_sha256": "6408316c4cd31317ecadf7d767e5e157d4bf2ce4a644c431223c2a7bada8059c",
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.10.0",
+      "scipy": "1.18.1",
+      "nltk": "3.10.4",
+      "torch": "2.11.0+cu128",
+      "transformers": "5.5.0",
+      "tokenizers": "0.22.2",
+      "sentencepiece": "0.2.3"
+    }
+  }
+}

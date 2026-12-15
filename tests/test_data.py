@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
@@ -128,3 +130,9 @@ def test_load_splits_detects_changed_source_file(tmp_path):
         handle.write("positive,an extra row\n")
     with pytest.raises(ValueError, match="SHA-256"):
         data.load_splits(train_path, dev_path, tmp_path / "splits")
+
+
+def test_committed_split_manifest_has_lf_line_endings():
+    """Results record the manifest's SHA-256, so a checkout must not convert its line endings."""
+    manifest = Path(__file__).resolve().parents[1] / "data" / "splits" / "manifest.json"
+    assert b"\r\n" not in manifest.read_bytes()

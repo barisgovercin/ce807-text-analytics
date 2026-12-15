@@ -1,2 +1,4 @@
-# Keep data files byte-identical on every platform (the split manifest checks SHA-256).
+# Keep data files byte-identical on every platform (the split manifest checks SHA-256,
+# and every result file records the SHA-256 of the manifest itself).
 *.csv -text
+data/splits/manifest.json -text

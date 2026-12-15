@@ -29,12 +29,32 @@
         "only_b_correct": 150,
         "both_correct": 694,
         "both_wrong": 50,
-        "p_value": 4.2271426802477796e-11
+        "p_value": 4.2271426802477816e-11
       },
       "macro_f1_difference": {
         "delta": -0.39280642322016746,
         "low": -0.4239927608238819,
         "high": -0.35949638172682796,
+        "confidence": 0.95,
+        "n_boot": 1000,
+        "seed": 42
+      }
+    },
+    {
+      "a": "majority",
+      "b": "flan_t5",
+      "mcnemar": {
+        "test": "exact McNemar (two-sided binomial on discordant pairs)",
+        "only_a_correct": 35,
+        "only_b_correct": 183,
+        "both_correct": 715,
+        "both_wrong": 17,
+        "p_value": 2.2168053236843373e-25
+      },
+      "macro_f1_difference": {
+        "delta": -0.4790787128248428,
+        "low": -0.5016447118108684,
+        "high": -0.4529134027319722,
         "confidence": 0.95,
         "n_boot": 1000,
         "seed": 42
@@ -59,23 +79,63 @@
         "n_boot": 1000,
         "seed": 42
       }
+    },
+    {
+      "a": "coursework_lr",
+      "b": "flan_t5",
+      "mcnemar": {
+        "test": "exact McNemar (two-sided binomial on discordant pairs)",
+        "only_a_correct": 24,
+        "only_b_correct": 87,
+        "both_correct": 811,
+        "both_wrong": 28,
+        "p_value": 1.4180922486418413e-09
+      },
+      "macro_f1_difference": {
+        "delta": -0.13368619684409144,
+        "low": -0.16789771141806553,
+        "high": -0.09849832692389825,
+        "confidence": 0.95,
+        "n_boot": 1000,
+        "seed": 42
+      }
+    },
+    {
+      "a": "revised_lr",
+      "b": "flan_t5",
+      "mcnemar": {
+        "test": "exact McNemar (two-sided binomial on discordant pairs)",
+        "only_a_correct": 21,
+        "only_b_correct": 75,
+        "both_correct": 823,
+        "both_wrong": 31,
+        "p_value": 2.7069291882474876e-08
+      },
+      "macro_f1_difference": {
+        "delta": -0.08627228960467537,
+        "low": -0.11371094656144139,
+        "high": -0.05652261652394311,
+        "confidence": 0.95,
+        "n_boot": 1000,
+        "seed": 42
+      }
     }
   ],
   "command": "amazon-sentiment compare",
-  "created_utc": "2026-12-10T14:31:36Z",
+  "created_utc": "2026-12-15T16:37:57Z",
   "seed": 42,
-  "split_manifest_sha256": "6833c5dc4ff0b1c75e06af7360fb8b9da34c34dee23a58a36297d90fd18dc015",
+  "split_manifest_sha256": "6408316c4cd31317ecadf7d767e5e157d4bf2ce4a644c431223c2a7bada8059c",
   "environment": {
-    "python": "3.12.9",
-    "platform": "macOS-27.0.1-arm64-arm-64bit",
-    "machine": "arm64",
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
     "packages": {
       "numpy": "2.5.5",
       "pandas": "3.1.2",
       "scikit-learn": "1.10.0",
       "scipy": "1.18.1",
       "nltk": "3.10.4",
-      "torch": "2.11.0",
+      "torch": "2.11.0+cu128",
       "transformers": "5.5.0",
       "tokenizers": "0.22.2",
       "sentencepiece": "0.2.3"

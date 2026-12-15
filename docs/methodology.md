@@ -38,4 +38,4 @@
 | Interfaces | `train_unsup(train_file, ...)` ignored `train_file` | each command reads only what it uses |
 | Dependencies | unpinned, included unused `accelerate` | exact pins for CPU (`requirements.txt`), LLM (`requirements-llm.txt`) and development |
 | Provenance | printed logs | every result JSON stores the command, seed, UTC time, split-manifest hash and package versions; result files are UTF-8 with `\n` line endings on every OS |
-| Tests / CI | none | 65 tests (fake tokenizer/model for the LLM code), ruff, mypy, GitHub Actions on CPU |
+| Tests / CI | none | 66 tests (fake tokenizer/model for the LLM code), ruff, mypy, GitHub Actions on CPU |

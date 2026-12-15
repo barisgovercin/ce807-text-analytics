@@ -33,13 +33,38 @@ unrecognised outputs to `positive`.
 
 ### B. Independently reproduced: coursework protocol, pinned environment
 
-`amazon-sentiment reproduce-original` reruns the 60-configuration grid exactly as the
-coursework did ([`results/original_protocol/`](results/original_protocol)).
+`amazon-sentiment reproduce-original` reruns the 60-configuration LR grid exactly as the
+coursework did, and `amazon-sentiment reproduce-original-llm` does the same for Flan-T5
+([`results/original_protocol/`](results/original_protocol)). As in section A, selection and
+reporting share `valid.csv`, so these scores are optimistic.
 
 | System | valid.csv macro-F1 | Accuracy | Note |
 |---|---|---|---|
-| LR, best of 60: basic cleaning + TF-IDF (1,2)-grams, C = 10 | **0.8274** | 0.9000 | The report states 0.8285 and a tie between *raw* and *basic* cleaning. Here *raw* scores 0.8182, so the tie is not reproduced. The likely cause is the library versions (the coursework environment was not recorded). |
-| Flan-T5 (coursework protocol: size chosen on 100 reviews, 400-character cut, lenient parser) | *pending* | | `amazon-sentiment reproduce-original-llm` (GPU; see [GPU experiments](#gpu-experiments-pending)) |
+| LR, best of 60: basic cleaning + TF-IDF (1,2)-grams, C = 10 | **0.8274** | 0.9000 | The report states 0.8285 and a tie between *raw* and *basic* cleaning. Here *raw* scores 0.8182, so the tie is not reproduced. See the note on feature ties below. |
+| Flan-T5-large, Prompt 3 (coursework protocol: size chosen on 100 reviews, 400-character cut, lenient parser) | **0.9331** | 0.9557 | Matches the report (0.9331 / 0.9557). See [GPU experiments](#gpu-experiments). |
+
+Flan-T5 in detail; every reproduced score equals the reported one to four decimal places:
+
+| Step | Candidate | Reproduced macro-F1 | Reported macro-F1 |
+|---|---|---|---|
+| Model size (Prompt 1, 100 reviews) | small | 0.8667 | 0.8667 |
+| | base | 0.8567 | 0.8567 |
+| | **large** | 0.9646 | 0.9646 |
+| Prompt (large, all 700 rows of `valid.csv`) | Prompt 1 | 0.9311 | 0.9311 |
+| | Prompt 2 | 0.9291 | 0.9291 |
+| | **Prompt 3** | 0.9331 | 0.9331 |
+| | Prompt 4 | 0.9291 | 0.9291 |
+| | Prompt 5 | 0.9291 | 0.9291 |
+
+**Note on feature ties (LR).** The 0.8274 above was obtained on macOS (arm64). The same
+package versions on Windows (x86-64) give 0.8285, the reported figure, for the same
+configuration; *raw* scores 0.8266 there, so the tie is still not reproduced. All 23 grid
+scores that differ between the two machines use (1,2)-grams. The likely cause is the
+50,000-feature limit: many terms are tied at the cut-off frequency, and scikit-learn's
+choice among them depends on an unstable sort. Breaking the ties at random ten times moved
+the score of the selected configuration between 0.8178 and 0.8296. The revised LR has no
+such limit, and its cross-validation and dev scores are identical on both machines. The
+Windows and random-tie figures come from one-off checks whose outputs are not in `results/`.
 
 ### C. Revised protocol: grouped holdout, each system scored once
 
@@ -52,14 +77,25 @@ made before the holdout was used ([`results/final/`](results/final)).
 | Majority class | n/a | 0.4412 (0.433–0.449) | 0.7895 | 0.000 | 0.000 |
 | Coursework configuration (basic + TF-IDF (1,2), C = 10), refitted on the training split | as chosen by the coursework | 0.7866 (0.749–0.819) | 0.8789 | 0.525 | 0.646 |
 | **Revised LR**: word (1,2) + char (2–5) TF-IDF, C = 10, balanced class weights | grouped 5-fold CV on the training split (CV macro-F1 0.819 ± 0.008) | **0.8340** (0.805–0.863) | 0.8884 | 0.750 | 0.739 |
-| Flan-T5 (size × prompt × method chosen on dev) | dev macro-F1 | *pending* | | | |
+| **Flan-T5-large**, Prompt 3 (three-shot), label scoring; no fine-tuning | dev macro-F1 (0.9311), best of 30 size × prompt × method candidates | **0.9203** (0.898–0.940) | 0.9453 | 0.915 | 0.876 |
 
 - **Revised LR vs coursework configuration:** the macro-F1 difference is +0.047 (paired
   bootstrap 95 % CI +0.016 to +0.076). An exact McNemar test on per-review correctness is
   not significant (p = 0.37; 45 vs 36 discordant reviews). The gain comes from negative-class
   recall (0.525 → 0.750), paid for with some positive-class recall (0.973 → 0.925). Overall
   accuracy hardly changes.
-- **Development-set scores** were checks only and were not used to choose the revised
+- **Flan-T5 vs revised LR:** the macro-F1 difference is +0.086 (paired bootstrap 95 % CI
+  +0.057 to +0.114). An exact McNemar test on per-review correctness is significant
+  (p = 2.7 × 10⁻⁸; 75 vs 21 discordant reviews). Flan-T5 has higher recall on both classes
+  (negative 0.750 → 0.915, positive 0.925 → 0.953). Flan-T5's instruction tuning included
+  Amazon review sentiment tasks (see [Limitations](#limitations)), so this is not a
+  comparison with a model that has never seen the task.
+- **Flan-T5 dev selection:** the choice of prompt is not conclusive. With the large model the
+  five prompts score between 0.9271 and 0.9311, and Prompt 3 classifies one more dev review
+  correctly than Prompts 1 and 5. Label scoring and generation gave identical predictions in
+  all 15 size × prompt combinations, with no invalid outputs; the tie-break rule picks label
+  scoring ([`results/llm/dev_scores.csv`](results/llm/dev_scores.csv)).
+- **LR development-set scores** were checks only and were not used to choose the revised LR
   configuration: majority 0.4435, coursework configuration 0.8101, revised LR 0.8390. The
   coursework configuration was originally chosen on this same file, so its dev score is
   optimistic.
@@ -91,7 +127,7 @@ collapsing whitespace):
 
 [`data/splits/manifest.json`](data/splits/manifest.json) stores the row assignments and the
 SHA-256 of both source files. Every command refuses to run if a source file has changed.
-`.gitattributes` keeps the CSVs byte-identical across operating systems.
+`.gitattributes` keeps the CSVs and the manifest byte-identical across operating systems.
 
 ## Method
 
@@ -145,11 +181,24 @@ amazon-sentiment compare
 the code rather than a convention. To rerun the evaluation from scratch, delete
 `results/final/` first. Timings were measured on an Apple M4 Pro CPU.
 
-## GPU experiments (pending)
+## GPU experiments
 
-The Flan-T5 runs have not been executed for this revision. The code path was only
-smoke-tested, with `flan-t5-small` on 20 dev reviews (scores not reported). On a CUDA
-machine:
+The Flan-T5 runs were done on 15 December 2026 on Windows 11 with an NVIDIA GeForce RTX 5080
+(16 GB), driver 621.47, Python 3.12.10 and `torch 2.11.0+cu128`, in float32 with the default
+batch size of 8.
+
+| Command | Runtime |
+|---|---|
+| `reproduce-original-llm --device cuda` | 123 s, including model downloads |
+| `llm-select --device cuda` (30 runs) | about 2 min 20 s in total; 1.4–9.0 s of inference per run |
+| `final-eval --system flan_t5 --device cuda` (run once) | 11 s of inference, 19 s in total |
+
+The Flan-T5 result files and `results/final/comparison.json` record a different
+`split_manifest_sha256` (`6408316c…`) from the LR files (`6833c5dc…`). The splits are the same:
+Git had checked out `manifest.json` with Windows line endings, which changes its hash but not
+its content. `.gitattributes` now prevents this conversion, and a test checks it.
+
+To repeat the runs on a CUDA machine:
 
 ```bash
 # Linux / Colab: the PyPI torch wheel includes CUDA.
@@ -192,12 +241,12 @@ docs/methodology.md     coursework vs revised protocol, item by item
 ## Tests
 
 ```bash
-pytest --cov                    # 63 passed, 2 skipped (real-model smoke tests), 93 % line coverage
+pytest --cov                    # 64 passed, 2 skipped (real-model smoke tests), 93 % line coverage
 ruff check . && mypy src/amazon_sentiment --ignore-missing-imports
 ```
 
 CI (GitHub Actions, CPU only, without torch) runs lint, type checks and the tests. In that
-environment one more test, which needs torch, is skipped: 62 passed and 3 skipped, with
+environment one more test, which needs torch, is skipped: 63 passed and 3 skipped, with
 92 % coverage locally. Warnings about deprecated library APIs are treated as errors.
 
 ## Limitations
@@ -214,8 +263,11 @@ environment one more test, which needs torch, is skipped: 62 passed and 3 skippe
   unbiased.
 - **"Unsupervised" Flan-T5.** No fine-tuning was done here. However, Flan-T5's
   instruction-tuning collection includes public sentiment datasets (for example IMDB, SST-2
-  and Yelp), and the pre-training corpus may contain Amazon reviews. The claim is therefore
-  "no task-specific training", not "no labelled sentiment data".
+  and Yelp). The [published task list](https://github.com/google-research/FLAN/blob/main/flan/v2/flan_collection_info.csv)
+  also names Amazon review sentiment tasks (`amazon_polarity` and `amazon_fine_food_reviews`).
+  Whether any review in this dataset was among them has not been checked. The claim is
+  therefore "no fine-tuning in this project", not "no labelled sentiment data" or "unseen
+  task".
 - **No threshold tuning.** Label scoring uses the raw first-token log-probabilities.
   Calibration and threshold tuning were deliberately not done, because they would need
   another labelled split.
