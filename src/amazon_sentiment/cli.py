@@ -35,8 +35,8 @@ REPORTED_COURSEWORK_LLM_PROMPTS = {
     "Prompt_4": (0.9291, 0.9529),
     "Prompt_5": (0.9291, 0.9529),
 }
-# The coursework seeded everything with the author's registration number; reusing it is
-# the only way to draw the same 100-review subset for model-size selection.
+# The coursework used this fixed seed throughout; reusing it is the only way to draw
+# the same 100-review subset for model-size selection.
 COURSEWORK_SEED = 2501385
 
 

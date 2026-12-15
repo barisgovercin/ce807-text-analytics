@@ -1,6 +1,8 @@
 # Legacy coursework files (April 2026)
 
-Kept unchanged as the record of the CE807 submission.
+Kept as the record of the CE807 submission. The only edit since submission is cosmetic:
+personal identifiers were removed from the script's header and printed output, and its
+seed variable was renamed. The seed value is unchanged, so the script behaves as submitted.
 
 | File | What it is |
 |------|------------|

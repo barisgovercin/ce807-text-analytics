@@ -3,7 +3,7 @@
 [![tests](https://github.com/barisgovercin/ce807-text-analytics/actions/workflows/tests.yml/badge.svg)](https://github.com/barisgovercin/ce807-text-analytics/actions/workflows/tests.yml)
 
 **Module:** CE807 Text Analytics, University of Essex (coursework submitted April 2026)
-**Author:** Muhammed Baris Govercin · **Registration No:** 2501385
+**Author:** Muhammed Baris Govercin
 **Revised:** December 2026. The evaluation protocol and code were rebuilt; see [What changed](#what-changed-in-the-december-2026-revision).
 
 Binary sentiment classification (positive / negative) of Amazon product reviews
@@ -233,7 +233,7 @@ tests/                  unit tests and end-to-end CLI tests (fake LLM); optional
 data/67/                train.csv, valid.csv (as supplied by the module)
 data/splits/            split assignments + manifest (SHA-256 of the source files)
 results/                original_protocol/ · baselines/ · final/ (JSON/CSV, each with command, seed and package versions)
-legacy/                 the submitted coursework script and its test-set predictions, unchanged
+legacy/                 the submitted coursework script and its test-set predictions
 report/                 coursework report and presentation (PDF)
 docs/methodology.md     coursework vs revised protocol, item by item
 ```
@@ -295,6 +295,7 @@ See [`docs/methodology.md`](docs/methodology.md) for the item-by-item comparison
 - The monolithic `code.py` became a tested package with a CLI. Dependencies are pinned,
   nothing is downloaded at import time, and every result file records the command and
   package versions.
-- The submitted script is kept unchanged in [`legacy/`](legacy). As submitted, it expected
+- The submitted script is kept in [`legacy/`](legacy), with personal identifiers removed
+  and its behaviour unchanged. As submitted, it expected
   `data/67/test.csv` while the file sat at the repository root, and its `train_unsup`
   ignored the `train_file` argument it was given.

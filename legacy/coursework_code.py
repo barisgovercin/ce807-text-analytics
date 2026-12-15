@@ -1,5 +1,4 @@
 # CE807 Text Classification Assignment
-# Student ID: 2501385
 # Muhammed Baris Govercin
 #
 # Usage:
@@ -7,7 +6,7 @@
 #   python code.py
 #
 # Data must be at: ./data/67/train.csv, valid.csv, test.csv
-# Models saved to: ./model/2501385/
+# Models saved to: ./model/<SEED>/
 
 # Fix: remove current directory from sys.path so that code.py
 # does not shadow Python built-in code module.
@@ -41,19 +40,19 @@ from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
 
 # ─── Configuration ────────────────────────────────────────────────
 
-student_id = 2501385
+SEED = 2501385
 
-np.random.seed(student_id)
-torch.manual_seed(student_id)
+np.random.seed(SEED)
+torch.manual_seed(SEED)
 if torch.cuda.is_available():
-    torch.cuda.manual_seed_all(student_id)
+    torch.cuda.manual_seed_all(SEED)
 
 DATA_PATH      = './data/67'
 train_file     = os.path.join(DATA_PATH, 'train.csv')
 val_file       = os.path.join(DATA_PATH, 'valid.csv')
 test_file      = os.path.join(DATA_PATH, 'test.csv')
 
-MODEL_PATH      = f'./model/{student_id}'
+MODEL_PATH      = f'./model/{SEED}'
 MODEL_DIS_DIR   = os.path.join(MODEL_PATH, 'model_dis')
 MODEL_UNSUP_DIR = os.path.join(MODEL_PATH, 'model_unsup')
 os.makedirs(MODEL_DIS_DIR,   exist_ok=True)
@@ -61,7 +60,7 @@ os.makedirs(MODEL_UNSUP_DIR, exist_ok=True)
 
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
 
-print(f'Student ID: {student_id}')
+print(f'Seed: {SEED}')
 print(f'Device: {device}')
 print(f'CUDA available: {torch.cuda.is_available()}')
 
@@ -142,7 +141,7 @@ def run_lr_experiment(train_df, val_df, preprocess_config, vectorizer_type='tfid
     y_train = train_df['sentiment'].values
     y_val   = val_df['sentiment'].values
 
-    lr = LogisticRegression(C=C, max_iter=1000, random_state=student_id, solver='lbfgs')
+    lr = LogisticRegression(C=C, max_iter=1000, random_state=SEED, solver='lbfgs')
     lr.fit(X_train, y_train)
 
     train_f1 = f1_score(y_train, lr.predict(X_train), average='macro')
@@ -285,7 +284,7 @@ def train_dis(train_file, val_file, model_dir):
     y_val   = val_df['sentiment'].values
 
     print('\nStart training...')
-    lr = LogisticRegression(C=C, max_iter=1000, random_state=student_id, solver='lbfgs')
+    lr = LogisticRegression(C=C, max_iter=1000, random_state=SEED, solver='lbfgs')
     lr.fit(X_train, y_train)
     print('Done training.')
 
@@ -350,7 +349,7 @@ def train_unsup(train_file, val_file, model_dir):
 
     # LLM Selection on 100-sample subset
     llm_candidates = ['google/flan-t5-small', 'google/flan-t5-base', 'google/flan-t5-large']
-    val_subset  = val_df.sample(n=min(100, len(val_df)), random_state=student_id).reset_index(drop=True)
+    val_subset  = val_df.sample(n=min(100, len(val_df)), random_state=SEED).reset_index(drop=True)
     test_prompt = "Classify the sentiment of this product review as 'positive' or 'negative'. Review: {text} Sentiment:"
 
     print(f'Testing {len(llm_candidates)} LLMs on {len(val_subset)} validation samples...\n')
